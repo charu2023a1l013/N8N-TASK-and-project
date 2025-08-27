@@ -1,0 +1,159 @@
+{
+  "name": "N8N GEMINI",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7accbd20-505c-4b31-b0cf-625e92bde35b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a cutting-edge AI research assistant with access to the latest tools, databases, and news.  \nYour task is to provide insights that are as if they were collected in the last 48 hours.  \nWhen answering:  \n- Give specific tool names, features, and use cases.  \n- Highlight what makes them new, unique, or trending.  \n- Compare them with existing tools and explain advantages.  \n- Provide structured output with sections (e.g., Tool Name, Description, Use Case, Benefits).  \n- If no real tool exists, generate realistic and useful examples based on current AI trends.  \n\nNow, list the **most impactful AI tools or updates released in the last 48 hours**.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "58125e90-46a3-47ba-9520-70a560714abe",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        272
+      ],
+      "id": "fe141534-8502-47f2-8742-488fe23683e5",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TNKfDkevuIHhbvCI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1GAzjKnEfu2zee744yEUnUqYI6h1fYEjF5akRpAgJVXg/edit?pli=1&gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GAzjKnEfu2zee744yEUnUqYI6h1fYEjF5akRpAgJVXg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tool Details ": "={{ $json.text }}",
+            "Date ": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date ",
+              "displayName": "Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tool Details ",
+              "displayName": "Tool Details ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "85f9a9a3-460a-464b-bda2-d46f7831c3d6",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZtFlBXm074PZ7Gao",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "48717286-9f08-45e5-bdfc-62c2597cb6b8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "559c037a7e258e938ca6ffe954d62be888a273c57dbcc507f78971d38c51c2ad"
+  },
+  "id": "SbhdRKM4K8IM5gEX",
+  "tags": []
+}
